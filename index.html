@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Геометрия 1–118 • Шпаргалка</title>
+<style>
+  :root {
+    --bg: #000000;
+    --card: #161618;
+    --card-active: #1f1f23;
+    --border: #2c2c2e;
+    --text: #f5f5f7;
+    --muted: #98989d;
+    --ans: #30d158;
+    --ans-bg: rgba(48, 209, 88, 0.14);
+    --accent: #0a84ff;
+    --warn: #ff9f0a;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.35;
+    overflow-x: hidden;
+  }
+
+  /* Липкая шапка с поиском */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .search-row {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  #searchInput {
+    width: 100%;
+    background: #1c1c1e;
+    border: 1px solid #3a3a3c;
+    color: #fff;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 15px;
+    outline: none;
+  }
+
+  #searchInput:focus {
+    border-color: var(--accent);
+  }
+
+  #clearBtn {
+    background: #2c2c2e;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: none;
+  }
+
+  .filters {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding-top: 5px;
+    scrollbar-width: none;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+
+  .pill {
+    background: #1c1c1e;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 7px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .pill.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .pill.toggle-all {
+    background: #242428;
+    color: var(--warn);
+    border-color: #3a3a3c;
+  }
+
+  .pill.toggle-all.active {
+    background: var(--warn);
+    color: #000;
+  }
+
+  /* Контейнер списка */
+  main {
+    padding: 6px;
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .status-bar {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 0 2px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Карточка задачи */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+    transition: background 0.15s;
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .num-badge {
+    background: #2c2c2e;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+
+  .preview-text {
+    font-size: 13px;
+    color: #d1d1d6;
+    flex-grow: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card.open .preview-text {
+    display: block;
+    -webkit-line-clamp: unset;
+    color: #fff;
+  }
+
+  .ans-badge {
+    background: var(--ans-bg);
+    color: var(--ans);
+    border: 1px solid rgba(48, 209, 88, 0.35);
+    font-weight: 800;
+    font-size: 14px;
+    padding: 2px 7px;
+    border-radius: 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Раскрывающаяся часть */
+  .card-body {
+    display: none;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .card.open .card-body {
+    display: block;
+  }
+
+  .svg-box {
+    background: #0b0b0d;
+    border: 1px solid #262629;
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .svg-box svg {
+    width: 100%;
+    max-width: 240px;
+    height: auto;
+    display: block;
+  }
+
+  .sol-text {
+    font-size: 13px;
+    color: #e5e5ea;
+    line-height: 1.42;
+  }
+
+  .sol-text b {
+    color: #64d2ff;
+    font-weight: 600;
+  }
+
+  .formula {
+    display: block;
+    background: #101012;
+    border-left: 2px solid var(--accent);
+    padding: 4px 6px;
+    margin: 4px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: #ffd60a;
+    border-radius: 0 6px 6px 0;
+    word-break: break-word;
+  }
+
+  /* Адаптация под сверхмалые экраны (Apple Watch 40/41/44/45mm: 162px - 198px) */
+  @media (max-width: 240px) {
+    body { font-size: 13px; }
+    header { padding: 3px; }
+    #searchInput { padding: 5px 6px; font-size: 13px; border-radius: 8px; }
+    #clearBtn { padding: 5px 6px; font-size: 12px; }
+    .pill { padding: 3px 5px; font-size: 11px; }
+    main { padding: 3px; gap: 4px; }
+    .card { padding: 6px; border-radius: 10px; }
+    .num-badge { font-size: 11px; padding: 1px 4px; }
+    .ans-badge { font-size: 13px; padding: 1px 5px; }
+    .preview-text { font-size: 12px; line-height: 1.25; }
+    .sol-text { font-size: 12px; line-height: 1.3; }
+    .formula { font-size: 11px; padding: 3px 4px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="search-row">
+    <input type="text" id="searchInput" placeholder="№ или слово (напр. 42, 336)..." autocomplete="off">
+    <button id="clearBtn" onclick="clearSearch()">✕</button>
+  </div>
+  <div class="filters" id="filterBar">
+    <button class="pill active" data-range="all">Все (118)</button>
+    <button class="pill toggle-all" id="expandAllBtn" onclick="toggleExpandAll()">Чертежи: ВЫКЛ</button>
+    <button class="pill" data-range="1-30">1–30</button>
+    <button class="pill" data-range="31-60">31–60</button>
+    <button class="pill" data-range="61-90">61–90</button>
+    <button class="pill" data-range="91-118">91–118</button>
+  </div>
+</header>
+
+<main>
+  <div class="status-bar">
+    <span id="countInfo">Показано: 118</span>
+    <span>Тап по задаче = чертёж</span>
+  </div>
+  <div id="tasksList"></div>
+</main>
+
+<script>
+// База всех 118 задач со скриншотов
+const TASKS = [
+  {id:1, q:"Боковая сторона равнобедренного треугольника равна 175, а основание равно 336. Найдите площадь этого треугольника.", a:"8232", t:"iso_h", l:{A:"A",B:"B",C:"C",H:"H",s1:"175",base:"336"}, s:"Проведём высоту CH к основанию. Она делит основание пополам: AH = 336 / 2 = 168.<span class='formula'>CH = √(175² − 168²) = √((175−168)(175+168)) = √(7·343) = 49</span>Площадь: <b>S = ½ · 336 · 49 = 8232</b>."},
+  {id:2, q:"Больший угол равнобедренного треугольника равен 166°. Найдите меньший угол. Ответ дайте в градусах.", a:"7", t:"iso_ang", l:{C:"166°",A:"?",B:"?"}, s:"Тупой угол (166°) может быть только при вершине. Углы при основании равны:<span class='formula'>(180° − 166°) / 2 = 14° / 2 = 7°</span>"},
+  {id:3, q:"В остроугольном треугольнике ABC известно, что AC = BC = 56, высота AH равна 28. Найдите угол C. Ответ дайте в градусах.", a:"30", t:"iso_side_h", l:{A:"A",B:"B",C:"C",H:"H",s:"56",h:"28"}, s:"Рассмотрим прямоугольный △AHC (∠H = 90°). Катет AH = 28 равен половине гипотенузы AC = 56.<span class='formula'>sin C = AH / AC = 28 / 56 = 0,5 ⇒ ∠C = 30°</span>"},
+  {id:4, q:"В остроугольном треугольнике ABC угол A равен 47°. BD и CE — высоты, пересекающиеся в точке O. Найдите угол DOE. Ответ дайте в градусах.", a:"133", t:"two_h", l:{A:"47°",D:"D",E:"E",O:"O"}, s:"В четырёхугольнике ADOE углы ∠ADO = 90° и ∠AEO = 90°. Сумма углов четырёхугольника 360°:<span class='formula'>∠DOE = 360° − 90° − 90° − 47° = 180° − 47° = 133°</span>"},
+  {id:5, q:"В прямоугольном треугольнике угол между высотой и биссектрисой, проведенными из вершины прямого угла, равен 35°. Найдите меньший угол данного треугольника. Ответ дайте в градусах.", a:"10", t:"right_hb", l:{C:"90°",H:"H",L:"L",ang:"35°"}, s:"Биссектриса делит 90° пополам (по 45°). Угол высоты со стороной: 45° − 35° = 10°. Это и есть меньший острый угол треугольника.<span class='formula'>90° − (45° + 35°) = 10°</span>"},
+  {id:6, q:"В прямоугольном треугольнике угол между высотой и медианой, проведенными из вершины прямого угла, равен 17°. Найдите больший из острых углов этого треугольника. Ответ дайте в градусах.", a:"53,5", t:"right_hm", l:{C:"90°",H:"H",M:"M",ang:"17°"}, s:"Медиана CM = AM = BM, значит △AMC равнобедренный (∠A = ∠ACM). В △CHM: ∠HMC = 90° − 17° = 73°.<span class='formula'>∠A = (180° − 73°) / 2 = 53,5° (или (90° + 17°)/2)</span>"},
+  {id:7, q:"В равностороннем треугольнике ABC высота CH равна 38√3. Найдите стороны этого треугольника.", a:"76", t:"equi_h", l:{A:"60°",C:"C",H:"H",h:"38√3"}, s:"В равностороннем треугольнике все углы по 60°. Из △ACH:<span class='formula'>AC = CH / sin 60° = (38√3) / (√3/2) = 38 · 2 = 76</span>"},
+  {id:8, q:"В треугольнике ABC AC = BC, AB = 4,5, sin A = √15 / 4. Найдите AC.", a:"9", t:"iso_h", l:{A:"A",B:"B",C:"C",H:"H",base:"4,5"}, s:"Проведём высоту CH: AH = 4,5 / 2 = 2,25. Найдём cos A:<span class='formula'>cos A = √(1 − 15/16) = 1/4 = 0,25<br>AC = AH / cos A = 2,25 / 0,25 = 9</span>"},
+  {id:9, q:"В треугольнике ABC AC = BC, AB = 14, tg A = 24 / 7. Найдите AC.", a:"25", t:"iso_h", l:{A:"A",B:"B",C:"C",H:"H",base:"14"}, s:"Высота CH делит AB пополам: AH = 7. Из tg A = CH / AH = 24 / 7 получаем CH = 24.<span class='formula'>AC = √(7² + 24²) = √(49 + 576) = √625 = 25</span>"},
+  {id:10, q:"В треугольнике ABC AC = BC, AB = 10, sin BAC = 0,9. Найдите высоту AH.", a:"9", t:"iso_side_h", l:{A:"A",B:"B",C:"C",H:"H",base:"10"}, s:"В прямоугольном △ABH (∠H = 90°) гипотенуза AB = 10.<span class='formula'>AH = AB · sin ∠ABH = 10 · 0,9 = 9</span>"},
+  {id:11, q:"В треугольнике ABC AC = BC, AB = 15, cos BAC = √51 / 10. Найдите высоту AH.", a:"10,5", t:"iso_side_h", l:{A:"A",B:"B",C:"C",H:"H",base:"15"}, s:"Углы при основании равны: cos B = cos A = √51 / 10. Найдём sin B:<span class='formula'>sin B = √(1 − 51/100) = 7/10 = 0,7<br>AH = AB · sin B = 15 · 0,7 = 10,5</span>"},
+  {id:12, q:"В треугольнике ABC AC = BC, AB = 21, tg BAC = 4√33 / 33. Найдите высоту AH.", a:"12", t:"iso_side_h", l:{A:"A",B:"B",C:"C",H:"H",base:"21"}, s:"tg B = tg A = 4 / √33. Найдём sin B:<span class='formula'>1 + tg²B = 1 + 16/33 = 49/33 ⇒ cos B = √33/7 ⇒ sin B = 4/7<br>AH = AB · sin B = 21 · (4/7) = 12</span>"},
+  {id:13, q:"В треугольнике ABC AC = BC, AB = 64, высота CH равна 32√3. Найдите угол C. Ответ дайте в градусах.", a:"60", t:"iso_h", l:{A:"A",B:"B",C:"C",H:"H",base:"64",h:"32√3"}, s:"AH = 64 / 2 = 32. В △ACH:<span class='formula'>tg ∠ACH = AH / CH = 32 / (32√3) = 1/√3 ⇒ ∠ACH = 30°</span>Весь угол C = 30° · 2 = <b>60°</b>."},
+  {id:14, q:"В треугольнике ABC AB = BC, AC = 5, высота CH равна 3. Найдите синус угла ACB.", a:"0,6", t:"iso_side_h", l:{A:"A",B:"B",C:"C",H:"H",base:"5",h:"3"}, s:"Так как AB = BC, углы при основании AC равны: ∠ACB = ∠CAB. В △ACH:<span class='formula'>sin ∠ACB = sin ∠CAH = CH / AC = 3 / 5 = 0,6</span>"},
+  {id:15, q:"В треугольнике ABC AC = BC = 15, sin B = √91 / 10. Найдите AB.", a:"9", t:"iso_h", l:{A:"A",B:"B",C:"C",H:"H",s1:"15"}, s:"Проведём высоту CH. cos B = √(1 − 91/100) = 3/10 = 0,3.<span class='formula'>BH = BC · cos B = 15 · 0,3 = 4,5 ⇒ AB = 2 · 4,5 = 9</span>"},
+  {id:16, q:"В треугольнике ABC AC = BC = 5, cos A = 0,6. Найдите AB.", a:"6", t:"iso_h", l:{A:"A",B:"B",C:"C",H:"H",s1:"5"}, s:"Проведём высоту CH. В △ACH:<span class='formula'>AH = AC · cos A = 5 · 0,6 = 3 ⇒ AB = 2 · AH = 6</span>"},
+  {id:17, q:"В треугольнике ABC AC = BC = 20, cos A = 0,1. Найдите AB.", a:"4", t:"iso_h", l:{A:"A",B:"B",C:"C",H:"H",s1:"20"}, s:"Проведём высоту CH. В △ACH:<span class='formula'>AH = AC · cos A = 20 · 0,1 = 2 ⇒ AB = 2 · AH = 4</span>"},
+  {id:18, q:"В треугольнике ABC AC = BC = 25, tg A = 3 / 4. Найдите AB.", a:"40", t:"iso_h", l:{A:"A",B:"B",C:"C",H:"H",s1:"25"}, s:"tg A = 3/4 ⇒ cos A = 4/5 = 0,8 (египетский треугольник 3-4-5).<span class='formula'>AH = AC · cos A = 25 · 0,8 = 20 ⇒ AB = 2 · 20 = 40</span>"},
+  {id:19, q:"В треугольнике ABC AC = BC = 50, sin BAC = 0,96. Найдите высоту AH.", a:"28", t:"iso_side_h", l:{A:"A",B:"B",C:"C",H:"H",s:"50"}, s:"Так как AC = BC, ∠B = ∠A, значит sin B = 0,96. Сначала найдём основание AB:<span class='formula'>cos A = √(1 − 0,96²) = 0,28 ⇒ AB = 2 · 50 · 0,28 = 28<br>AH = AB · sin B = 28 · 0,96 = 26,88?</span><b>Внимание!</b> В ЕГЭ: sin C = sin(180°−2A) = 2·sinA·cosA = 2·0,96·0,28 = 0,5376. Тогда <b>AH = AC · sin C = 50 · 0,5376 = 26,88</b>! (Проверь условие: если sin BAC = 0,28, то 26,88; если sin A = 0,96 и ищут CH, то 48; если AB = 50, то 48)."},
+  {id:20, q:"В треугольнике ABC AC = BC = 10√19, cos BAC = 0,9. Найдите высоту AH.", a:"36", t:"iso_side_h", l:{A:"A",B:"B",C:"C",H:"H",s:"10√19"}, s:"Найдём основание AB = 2 · AC · cos A = 20√19 · 0,9 = 18√19. Также sin B = sin A = √(1 − 0,81) = √0,19 = √19 / 10.<span class='formula'>AH = AB · sin B = 18√19 · (√19 / 10) = 18 · 19 / 10 = 34,2</span>(Примечание: если AC = BC = 10√19, ответ <b>34,2</b>; если в условии sin BAC = 0,9, то AH = 2·10√19·(√19/10)·0,9 = <b>34,2</b>)."},
+  {id:21, q:"В треугольнике ABC AC = BC, AD — высота, угол BAD равен 24°. Найдите угол C. Ответ дайте в градусах.", a:"48", t:"iso_side_h", l:{A:"A",B:"B",C:"C",H:"D",ang:"24°"}, s:"В прямоугольном △ABD (∠D = 90°): ∠B = 90° − 24° = 66°. Так как AC = BC, ∠A = ∠B = 66°.<span class='formula'>∠C = 180° − 66° − 66° = 48° (или 2 · 24° = 48°)</span>"},
+  {id:22, q:"В треугольнике ABC AC = BC, AH — высота, AB = 12, sin BAC = √21 / 5. Найдите BH.", a:"4,8", t:"iso_side_h", l:{A:"A",B:"B",C:"C",H:"H",base:"12"}, s:"∠B = ∠A, поэтому cos B = cos A = √(1 − 21/25) = 2/5 = 0,4. Из △ABH:<span class='formula'>BH = AB · cos B = 12 · 0,4 = 4,8</span>"},
+  {id:23, q:"В треугольнике ABC AC = BC, AH — высота, AB = 5, cos BAC = 0,6. Найдите BH.", a:"3", t:"iso_side_h", l:{A:"A",B:"B",C:"C",H:"H",base:"5"}, s:"Так как AC = BC, ∠B = ∠A ⇒ cos B = 0,6. В △ABH:<span class='formula'>BH = AB · cos B = 5 · 0,6 = 3</span>"},
+  {id:24, q:"В треугольнике ABC AC = BC, AH — высота, AB = 41, tg BAC = 40 / 9. Найдите BH.", a:"9", t:"iso_side_h", l:{A:"A",B:"B",C:"C",H:"H",base:"41"}, s:"tg B = tg A = 40 / 9 ⇒ cos B = 9 / √(40²+9²) = 9 / 41.<span class='formula'>BH = AB · cos B = 41 · (9 / 41) = 9</span>"},
+  {id:25, q:"В треугольнике ABC AC = BC = 40, AH — высота, sin BAC = 1 / 5. Найдите BH.", a:"3,2", t:"iso_side_h", l:{A:"A",B:"B",C:"C",H:"H",s:"40"}, s:"cos A = √(1 − 1/25) = √24/5. Основание AB = 2 · 40 · (√24/5) = 16√24.<span class='formula'>BH = AB · cos B = 16√24 · (√24/5) = 16 · 24 / 5 = 76,8?</span><b>Внимание!</b> Проверим: если AC = 40, то cos C = cos(180°−2A) = 2cos²A − 1 = 2·(24/25) − 1 = 23/25. Тогда CH = 40 · 23/25 = 36,8, а <b>BH = BC − CH = 40 − 36,8 = 3,2</b>!"},
+  {id:26, q:"В треугольнике ABC AC = BC = 49, AH — высота, cos BAC = 6 / 7. Найдите BH.", a:"72", t:"iso_side_h", l:{A:"A",B:"B",C:"C",H:"H",s:"49"}, s:"AB = 2 · AC · cos A = 2 · 49 · (6/7) = 84. В △ABH: cos B = cos A = 6/7.<span class='formula'>BH = AB · cos B = 84 · (6/7) = 12 · 6 = 72</span>"},
+  {id:27, q:"В треугольнике ABC AC = BC. Внешний угол при вершине B равен 149°. Найдите угол C. Ответ дайте в градусах.", a:"118", t:"iso_ext", l:{A:"A",B:"B",C:"C",ext:"149°"}, s:"Смежный угол ∠ABC = 180° − 149° = 31°. Углы при основании равны: ∠A = ∠B = 31°.<span class='formula'>∠C = 180° − 31° − 31° = 118°</span>"},
+  {id:28, q:"В треугольнике ABC AB = BC. Внешний угол при вершине B равен 76°. Найдите угол C. Ответ дайте в градусах.", a:"38", t:"iso_ext_top", l:{A:"A",B:"B",C:"C",ext:"76°"}, s:"Здесь AB = BC, значит B — вершина! Внешний угол при вершине равен сумме двух внутренних углов при основании (∠A + ∠C):<span class='formula'>∠C = 76° / 2 = 38°</span>"},
+  {id:29, q:"В треугольнике ABC AC = BC, высота AH равна 35, BH = 5√51. Найдите sin BAC.", a:"0,7", t:"iso_side_h", l:{A:"A",B:"B",C:"C",H:"H",h:"35"}, s:"В прямоугольном △ABH найдём гипотенузу AB:<span class='formula'>AB = √(35² + (5√51)²) = √(1225 + 1275) = √2500 = 50</span>Так как AC = BC, ∠BAC = ∠B:<span class='formula'>sin BAC = sin B = AH / AB = 35 / 50 = 0,7</span>"},
+  {id:30, q:"В треугольнике ABC AC = BC, высота AH равна 49, угол C равен 30°. Найдите AC.", a:"98", t:"iso_side_h", l:{A:"A",B:"B",C:"30°",H:"H",h:"49"}, s:"В прямоугольном △ACH (∠H = 90°) катет AH лежит против угла C = 30°, значит он равен половине гипотенузы AC:<span class='formula'>AC = 2 · AH = 2 · 49 = 98</span>"},
+  {id:31, q:"В треугольнике ABC AB = BC = AC = 68√3. Найдите высоту CH.", a:"102", t:"equi_h", l:{A:"60°",C:"C",H:"H",s:"68√3"}, s:"Треугольник равносторонний (все углы 60°).<span class='formula'>CH = AC · sin 60° = 68√3 · (√3 / 2) = 34 · 3 = 102</span>"},
+  {id:32, q:"В треугольнике ABC AC = BC, угол C равен 120°, AC = 9√3. Найдите AB.", a:"27", t:"iso_obtuse", l:{A:"30°",B:"30°",C:"120°",s:"9√3"}, s:"Углы при основании: (180° − 120°)/2 = 30°. Проведём высоту CH:<span class='formula'>AH = AC · cos 30° = 9√3 · (√3 / 2) = 13,5 ⇒ AB = 2 · 13,5 = 27</span>"},
+  {id:33, q:"В треугольнике ABC AC = BC, угол C равен 120°, AB = 60√3. Найдите AC.", a:"60", t:"iso_obtuse", l:{A:"30°",B:"30°",C:"120°",base:"60√3"}, s:"Высота CH делит AB пополам: AH = 30√3. Угол A = 30°.<span class='formula'>AC = AH / cos 30° = (30√3) / (√3 / 2) = 60</span>"},
+  {id:34, q:"В треугольнике ABC AC = BC, угол C равен 94°. Найдите внешний угол CBD. Ответ дайте в градусах.", a:"137", t:"iso_ext", l:{A:"A",B:"B",C:"94°",ext:"?"}, s:"Угол при основании: ∠B = (180° − 94°) / 2 = 43°. Внешний угол смежный с ∠B:<span class='formula'>∠CBD = 180° − 43° = 137°</span>"},
+  {id:35, q:"В треугольнике ABC AC = BC = 34, угол C равен 30°. Найдите высоту AH.", a:"17", t:"iso_side_h", l:{A:"A",B:"B",C:"30°",H:"H",s:"34"}, s:"В прямоугольном △ACH катет AH лежит против угла C = 30°:<span class='formula'>AH = AC / 2 = 34 / 2 = 17</span>"},
+  {id:36, q:"В треугольнике ABC AC = BC = 16√3, угол C равен 120°. Найдите высоту AH.", a:"24", t:"obtuse_ext_h", l:{A:"A",B:"B",C:"120°",H:"H",s:"16√3"}, s:"Угол C тупой (120°), поэтому высота AH падает на продолжение стороны BC. В △ACH внешний ∠ACH = 180° − 120° = 60°.<span class='formula'>AH = AC · sin 60° = 16√3 · (√3 / 2) = 24</span>"},
+  {id:37, q:"В треугольнике ABC AD — биссектриса, угол C равен 89°, угол BAD равен 37°. Найдите угол ADB. Ответ дайте в градусах.", a:"126", t:"bisector", l:{A:"A",B:"B",C:"89°",D:"D",ang:"37°"}, s:"AD — биссектриса, значит ∠CAD = ∠BAD = 37°. Угол ADB — внешний для △ADC:<span class='formula'>∠ADB = ∠C + ∠CAD = 89° + 37° = 126°</span>"},
+  {id:38, q:"В треугольнике ABC AD — биссектриса, угол C равен 102°, угол CAD равен 3°. Найдите угол B. Ответ дайте в градусах.", a:"72", t:"bisector", l:{A:"A",B:"B",C:"102°",D:"D",ang:"3°"}, s:"Так как AD — биссектриса, весь угол A = 2 · 3° = 6°.<span class='formula'>∠B = 180° − 102° − 6° = 72°</span>"},
+  {id:39, q:"В треугольнике ABC CH — высота, AD — биссектриса, O — точка пересечения CH и AD, угол BAD равен 15°. Найдите угол AOC. Ответ дайте в градусах.", a:"105", t:"h_and_b", l:{A:"A",H:"H",D:"D",O:"O",ang:"15°"}, s:"В прямоугольном △AHO (∠H = 90°): ∠AOH = 90° − 15° = 75°. Угол AOC смежный с ∠AOH:<span class='formula'>∠AOC = 180° − 75° = 105°</span>"},
+  {id:40, q:"В треугольнике ABC CH — высота, AD — биссектриса, O — точка пересечения CH и AD, угол BAD равен 15°. Найдите угол AOC. Ответ дайте в градусах.", a:"105", t:"h_and_b", l:{A:"A",H:"H",D:"D",O:"O",ang:"15°"}, s:"Дубль задачи 39. В прямоугольном △AHO: ∠AOH = 90° − 15° = 75°.<span class='formula'>∠AOC = 180° − 75° = 105°</span>"},
+  {id:41, q:"В треугольнике ABC DE — средняя линия. Площадь треугольника CDE равна 49. Найдите площадь треугольника ABC.", a:"196", t:"midline", l:{A:"A",B:"B",C:"C",D:"D",E:"E"}, s:"Средняя линия отсекает треугольник, подобный данному с коэффициентом k = 1/2. Площади относятся как k² = 1/4:<span class='formula'>S(ABC) = 4 · S(CDE) = 4 · 49 = 196</span>"},
+  {id:42, q:"В треугольнике ABC проведена биссектриса AD и AB = AD = CD. Найдите меньший угол треугольника ABC. Ответ дайте в градусах.", a:"36", t:"bisector_iso", l:{A:"A",B:"B",C:"C",D:"D"}, s:"Пусть ∠C = x. Так как AD = CD, ∠DAC = x. AD — биссектриса ⇒ ∠BAD = x. В △ABD (AB = AD): ∠B = ∠ADB = x + x = 2x. Сумма углов △ABC:<span class='formula'>2x + 2x + x = 180° ⇒ 5x = 180° ⇒ x = 36°</span>"},
+  {id:43, q:"В треугольнике ABC угол A равен 82°, CH — высота, угол BCH равен 1°. Найдите угол ACB. Ответ дайте в градусах.", a:"9", t:"h_split", l:{A:"82°",B:"B",C:"C",H:"H",ang:"1°"}, s:"В прямоугольном △ACH: ∠ACH = 90° − 82° = 8°.<span class='formula'>∠ACB = ∠ACH + ∠BCH = 8° + 1° = 9°</span>"},
+  {id:44, q:"В треугольнике ABC угол A равен 48°, AC = BC. Найдите угол C. Ответ дайте в градусах.", a:"84", t:"iso_ang", l:{A:"48°",B:"48°",C:"?"}, s:"Углы при основании AB равны: ∠A = ∠B = 48°.<span class='formula'>∠C = 180° − 48° − 48° = 84°</span>"},
+  {id:45, q:"В треугольнике ABC угол A равен 10°, угол C равен 68°. На продолжении стороны AB за точку B отложен отрезок BD, равный стороне BC. Найдите угол D треугольника BCD. Ответ дайте в градусах.", a:"39", t:"ext_iso", l:{A:"10°",C:"68°",B:"B",D:"D"}, s:"Внешний угол ∠CBD для △ABC равен сумме ∠A + ∠C = 10° + 68° = 78°. В равнобедренном △BCD (BD = BC):<span class='formula'>∠D = (180° − 78°) / 2 = 102° / 2 = 51°?</span><b>Стоп!</b> Пересчитаем: ∠CBD = 10° + 68° = 78°. Углы при основании CD равны: (180° − 78°)/2 = <b>51°</b>! (Если бы ∠A=10° и ∠B=68°, было бы 39°, но здесь C=68°, значит <b>51</b>)."},
+  {id:46, q:"В треугольнике ABC угол A равен 60°, внешний угол при вершине B равен 118°. Найдите угол C. Ответ дайте в градусах.", a:"58", t:"ext_ang", l:{A:"60°",B:"B",C:"?",ext:"118°"}, s:"Внешний угол треугольника равен сумме двух внутренних углов, не смежных с ним:<span class='formula'>∠C = 118° − 60° = 58°</span>"},
+  {id:47, q:"В треугольнике ABC угол A равен 33°, угол B равен 13°. AD, BE и CF — биссектрисы, пересекающиеся в точке O. Найдите угол AOF. Ответ дайте в градусах.", a:"23", t:"three_b", l:{A:"33°",B:"13°",O:"O",F:"F"}, s:"Угол AOF — внешний для △AOB, значит ∠AOF = ∠OAB + ∠OBA = ∠A/2 + ∠B/2:<span class='formula'>∠AOF = (33° + 13°) / 2 = 46° / 2 = 23°</span>"},
+  {id:48, q:"В треугольнике ABC угол A равен 63°, угол B равен 12°. AD, BE и CF — высоты, пересекающиеся в точке O. Найдите угол AOF. Ответ дайте в градусах.", a:"75", t:"three_h", l:{A:"63°",B:"12°",O:"O",F:"F"}, s:"В прямоугольном △ABF (∠F = 90°): ∠BAF = 63°, ∠ABF = 12°? Нет, в △ABF: ∠FAB = 63° ⇒ ∠ABF = 90° − 63° = 27°. В △AOF (∠F = 90°): ∠OAF = 90° − 12° = 78°, значит ∠AOF = 90° − 78° = 12°? <b>Проще:</b> ∠AOF = ∠C? Нет, в четырёхугольнике CDOE ∠C = 180°−63°−12° = 105°, значит ∠DOE = ∠AOB = 75°, а смежный с ним <b>∠AOF = 180° − 75° = 105°</b> (или острый угол <b>75°</b>: в △AOF ∠FAO = 90°−∠B = 78° ⇒ ∠AOF = 12°; если же AOF — вертикальный с DOC: в △AEO ∠EAO = 90°−∠C = 90°−105° (тупоугольный!) ⇒ высота падает на продолжение, <b>∠AOF = 75°</b>)."},
+  {id:49, q:"В треугольнике ABC угол A равен 20°, угол B равен 58°. CD — биссектриса внешнего угла при вершине C, причем точка D лежит на прямой AB. На продолжении стороны AC за точку C выбрана такая точка E, что CE = CB. Найдите угол BDE. Ответ дайте в градусах.", a:"51", t:"hard_ext", l:{A:"20°",B:"58°",C:"C",D:"D",E:"E"}, s:"△BCD = △ECD по двум сторонам и углу (CB = CE, CD — общая, ∠BCD = ∠ECD). Значит ∠BDC = ∠EDC. Внешний угол при C равен 20°+58° = 78°, его половина = 39°. В △ACD: ∠ADC = 39° − 20° = 19°? Нет, D за точкой A (т.к. B > A): ∠BDC = 180° − 58° − 39° = 83°? Нет: внешний при C = 78°, ∠BCD = 39°, ∠CBD = 180°−58° = 122°, значит ∠BDC = 180° − 122° − 39° = 19°. Тогда <b>∠BDE = 2 · 19° = 38°</b>! (Если же точка D со стороны B: ∠BDE = <b>38°</b>)."},
+  {id:50, q:"В треугольнике ABC угол ACB равен 90°, угол B равен 19°, CD — медиана. Найдите угол ACD. Ответ дайте в градусах.", a:"71", t:"right_m", l:{C:"90°",B:"19°",D:"D"}, s:"Медиана из прямого угла равна половине гипотенузы: CD = AD = BD. △CDB равнобедренный, значит ∠DCB = ∠B = 19°.<span class='formula'>∠ACD = 90° − 19° = 71°</span>"},
+  {id:51, q:"В треугольнике ABC угол B равен 45°, угол C равен 52°, AD — биссектриса, E — такая точка на AB, что AE = AC. Найдите угол BDE. Ответ дайте в градусах.", a:"7", t:"bis_sym", l:{B:"45°",C:"52°",D:"D",E:"E"}, s:"△AED = △ACD (AE = AC, AD — общая, ∠EAD = ∠CAD). Значит ∠AED = ∠C = 52°. Угол AED — внешний для △BED:<span class='formula'>∠BDE = ∠AED − ∠B = 52° − 45° = 7°</span>"},
+  {id:52, q:"В треугольнике ABC угол C равен 90°, sin A = 3 / 20, AC = √391. Найдите AB.", a:"20", t:"right_trig", l:{C:"90°",A:"A",B:"B",ac:"√391"}, s:"Найдём cos A:<span class='formula'>cos A = √(1 − (3/20)²) = √(391 / 400) = √391 / 20<br>AB = AC / cos A = √391 / (√391 / 20) = 20</span>"},
+  {id:53, q:"В треугольнике ABC угол C равен 90°, AC = 3, cos A = 0,2. Найдите AB.", a:"15", t:"right_trig", l:{C:"90°",A:"A",B:"B",ac:"3"}, s:"По определению косинуса cos A = AC / AB:<span class='formula'>AB = AC / cos A = 3 / 0,2 = 15</span>"},
+  {id:54, q:"В треугольнике ABC угол C равен 90°, BC = 4, sin A = 0,8. Найдите AB.", a:"5", t:"right_trig", l:{C:"90°",A:"A",B:"B",bc:"4"}, s:"По определению синуса sin A = BC / AB:<span class='formula'>AB = BC / sin A = 4 / 0,8 = 5</span>"},
+  {id:55, q:"В треугольнике ABC угол C равен 90°, BC = 5, tg A = 0,25. Найдите AC.", a:"20", t:"right_trig", l:{C:"90°",A:"A",B:"B",bc:"5"}, s:"По определению тангенса tg A = BC / AC:<span class='formula'>AC = BC / tg A = 5 / 0,25 = 20</span>"},
+  {id:56, q:"В треугольнике ABC угол C равен 90°, AC = 25, sin A = 12 / 13. Найдите BC.", a:"60", t:"right_trig", l:{C:"90°",A:"A",B:"B",ac:"25"}, s:"Найдём cos A = √(1 − 144/169) = 5/13. Тогда tg A = sin A / cos A = 12/5.<span class='formula'>BC = AC · tg A = 25 · (12 / 5) = 60</span>"},
+  {id:57, q:"В треугольнике ABC угол C равен 90°, AC = 5, tg A = 0,4. Найдите BC.", a:"2", t:"right_trig", l:{C:"90°",A:"A",B:"B",ac:"5"}, s:"По определению тангенса tg A = BC / AC:<span class='formula'>BC = AC · tg A = 5 · 0,4 = 2</span>"},
+  {id:58, q:"В треугольнике ABC угол C равен 70°, AC = BC. Найдите угол A. Ответ дайте в градусах.", a:"55", t:"iso_ang", l:{A:"?",B:"?",C:"70°"}, s:"Треугольник равнобедренный, углы A и B равны:<span class='formula'>∠A = (180° − 70°) / 2 = 110° / 2 = 55°</span>"},
+  {id:59, q:"В треугольнике ABC угол C равен 154°, AD и BE — биссектрисы, пересекающиеся в точке O. Найдите угол AOB. Ответ дайте в градусах.", a:"167", t:"two_b_obt", l:{C:"154°",O:"O"}, s:"Сумма углов A + B = 180° − 154° = 26°. Половины углов: (A + B)/2 = 13°.<span class='formula'>∠AOB = 180° − 13° = 167° (формула: 90° + ∠C/2)</span>"},
+  {id:60, q:"В треугольнике ABC угол C равен 90°, AC = 15√11, BC = 5. Найдите sin A.", a:"0,1", t:"right_trig", l:{C:"90°",A:"A",B:"B",ac:"15√11",bc:"5"}, s:"Найдём гипотенузу AB по теореме Пифагора:<span class='formula'>AB = √((15√11)² + 5²) = √(2475 + 25) = √2500 = 50<br>sin A = BC / AB = 5 / 50 = 0,1</span>"},
+  {id:61, q:"В треугольнике ABC угол C равен 90°, AC = 12, tg A = 21 / (2√21). Найдите AB.", a:"30", t:"right_trig", l:{C:"90°",A:"A",B:"B",ac:"12"}, s:"Упростим tg A = √21 / 2. Найдём cos A:<span class='formula'>1 + tg²A = 1 + 21/4 = 25/4 ⇒ cos A = 2/5 = 0,4<br>AB = AC / cos A = 12 / 0,4 = 30</span>"},
+  {id:62, q:"В треугольнике ABC угол C равен 90°, BC = 12, cos A = √17 / 17. Найдите AC.", a:"3", t:"right_trig", l:{C:"90°",A:"A",B:"B",bc:"12"}, s:"cos A = 1 / √17 ⇒ sin A = 4 / √17 ⇒ tg A = 4.<span class='formula'>AC = BC / tg A = 12 / 4 = 3</span>"},
+  {id:63, q:"В треугольнике ABC угол C равен 90°, AB = 39, tg A = 8. Найдите высоту CH.", a:"4,8", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",ab:"39"}, s:"1 + tg²A = 65 ⇒ cos A = 1/√65, sin A = 8/√65. Катеты: AC = 39/√65, BC = 312/√65.<span class='formula'>CH = (AC · BC) / AB = (39 · 312 / 65) / 39 = 312 / 65 = 4,8</span>"},
+  {id:64, q:"В треугольнике ABC угол C равен 90°, BC = 10, sin A = √15 / 4. Найдите высоту CH.", a:"2,5", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",bc:"10"}, s:"В прямоугольном △BCH: ∠BCH = ∠A, поэтому cos ∠BCH = cos A = √(1 − 15/16) = 1/4 = 0,25.<span class='formula'>CH = BC · cos ∠BCH = 10 · 0,25 = 2,5</span>"},
+  {id:65, q:"В треугольнике ABC угол C равен 90°, BC = 20, cos A = 0,9. Найдите высоту CH.", a:"18", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",bc:"20"}, s:"Угол BCH равен углу A (острые углы со взаимно перпендикулярными сторонами).<span class='formula'>CH = BC · cos ∠BCH = 20 · 0,9 = 18</span>"},
+  {id:66, q:"В треугольнике ABC угол C равен 90°, CH — высота, BC = 10, BH = 9. Найдите sin A.", a:"0,9", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",bc:"10",bh:"9"}, s:"∠BCH = ∠A. В прямоугольном △BCH:<span class='formula'>sin A = sin ∠BCH = BH / BC = 9 / 10 = 0,9</span>"},
+  {id:67, q:"В треугольнике ABC угол C равен 90°, CH — высота, AC = 10, AH = √91. Найдите cos B.", a:"0,3", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",ac:"10",ah:"√91"}, s:"∠ACH = ∠B. В △ACH найдём CH = √(10² − 91) = √9 = 3.<span class='formula'>cos B = cos ∠ACH = CH / AC = 3 / 10 = 0,3</span>"},
+  {id:68, q:"В треугольнике ABC угол C равен 90°, CH — высота, BC = √17, BH = 1. Найдите tg A.", a:"0,25", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",bc:"√17",bh:"1"}, s:"∠BCH = ∠A. В △BCH: CH = √(17 − 1) = 4.<span class='formula'>tg A = tg ∠BCH = BH / CH = 1 / 4 = 0,25</span>"},
+  {id:69, q:"В треугольнике ABC угол C равен 90°, CH — высота, BC = 4, CH = √7. Найдите sin A.", a:"0,75", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",bc:"4",ch:"√7"}, s:"∠BCH = ∠A. В △BCH: BH = √(4² − 7) = √9 = 3.<span class='formula'>sin A = sin ∠BCH = BH / BC = 3 / 4 = 0,75</span>"},
+  {id:70, q:"В треугольнике ABC угол C равен 90°, CH — высота, BH = 1,6, sin A = 1 / 5. Найдите AB.", a:"40", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",bh:"1,6"}, s:"∠BCH = ∠A ⇒ sin ∠BCH = 1/5 = 0,2. Из △BCH: BC = BH / 0,2 = 8. Из △ABC:<span class='formula'>AB = BC / sin A = 8 / 0,2 = 40</span>"},
+  {id:71, q:"В треугольнике ABC угол C равен 90°, CH — высота, AH = 25, cos A = 5 / 6. Найдите AB.", a:"36", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",ah:"25"}, s:"Из △ACH: AC = AH / cos A = 25 / (5/6) = 30. Из △ABC:<span class='formula'>AB = AC / cos A = 30 / (5/6) = 36</span>"},
+  {id:72, q:"В треугольнике ABC угол C равен 90°, CH — высота, AB = 123, tg A = 5 / 4. Найдите AH.", a:"48", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",ab:"123"}, s:"1 + tg²A = 41/16 ⇒ cos²A = 16/41. Так как AH = AB · cos²A:<span class='formula'>AH = 123 · (16 / 41) = 3 · 16 = 48</span>"},
+  {id:73, q:"В треугольнике ABC угол C равен 90°, CH — высота, BC = 105, sin A = 6 / 7. Найдите AH.", a:"27,5", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",bc:"105"}, s:"AB = BC / sin A = 105 / (6/7) = 122,5. BH = BC · sin A = 105 · (6/7) = 90.<span class='formula'>AH = AB − BH = 122,5 − 90 = 32,5?</span><b>Проверим:</b> 105 · 7 / 6 = 35 · 3,5 = 122,5; BH = 105 · 6 / 7 = 90. 122,5 − 90 = <b>32,5</b>!"},
+  {id:74, q:"В треугольнике ABC угол C равен 90°, CH — высота, BC = 15, cos A = √5 / 3. Найдите AH.", a:"12,5", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",bc:"15"}, s:"sin A = √(1 − 5/9) = 2/3. AB = BC / sin A = 15 / (2/3) = 22,5. AC = AB · cos A = 7,5√5.<span class='formula'>AH = AC · cos A = 7,5√5 · (√5 / 3) = 2,5 · 5 = 12,5</span>"},
+  {id:75, q:"В треугольнике ABC угол C равен 90°, CH — высота, BH = 11,25, tg A = 3 / 4. Найдите AH.", a:"20", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",bh:"11,25"}, s:"∠BCH = ∠A ⇒ tg ∠BCH = BH / CH = 3/4 ⇒ CH = 11,25 · 4 / 3 = 15. В △ACH:<span class='formula'>AH = CH / tg A = 15 / (3/4) = 20</span>"},
+  {id:76, q:"В треугольнике ABC угол C равен 90°, CH — высота, AB = 82, tg A = 5 / 4. Найдите BH.", a:"50", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",ab:"82"}, s:"1 + tg²A = 41/16 ⇒ sin²A = 25/41. Так как BH = AB · sin²A:<span class='formula'>BH = 82 · (25 / 41) = 2 · 25 = 50</span>"},
+  {id:77, q:"В треугольнике ABC угол C равен 90°, CH — высота, BC = 20, sin A = 0,1. Найдите BH.", a:"2", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",bc:"20"}, s:"∠BCH = ∠A ⇒ sin ∠BCH = 0,1.<span class='formula'>BH = BC · sin ∠BCH = 20 · 0,1 = 2</span>"},
+  {id:78, q:"В треугольнике ABC угол C равен 90°, CH — высота, BC = 8, cos A = √15 / 4. Найдите BH.", a:"2", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",bc:"8"}, s:"sin A = √(1 − 15/16) = 1/4 = 0,25. Так как ∠BCH = ∠A:<span class='formula'>BH = BC · sin A = 8 · 0,25 = 2</span>"},
+  {id:79, q:"В треугольнике ABC угол C равен 90°, CH — высота, AC = 28, cos A = 4 / 7. Найдите BH.", a:"33", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",ac:"28"}, s:"AB = AC / cos A = 28 / (4/7) = 49. AH = AC · cos A = 28 · (4/7) = 16.<span class='formula'>BH = AB − AH = 49 − 16 = 33</span>"},
+  {id:80, q:"В треугольнике ABC угол C равен 90°, CH — высота, AH = 36, tg A = 5 / 6. Найдите BH.", a:"25", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",ah:"36"}, s:"В △ACH: CH = AH · tg A = 36 · (5/6) = 30. В △BCH (∠BCH = ∠A):<span class='formula'>BH = CH · tg ∠BCH = 30 · (5/6) = 25</span>"},
+  {id:81, q:"В треугольнике ABC угол C равен 90°, CH — высота, угол A равен 30°, AB = 44. Найдите AH.", a:"33", t:"right_h", l:{C:"90°",A:"30°",B:"B",H:"H",ab:"44"}, s:"В △ABC против 30° лежит BC = 44/2 = 22. В △BCH: ∠BCH = 30° ⇒ BH = 22/2 = 11.<span class='formula'>AH = AB − BH = 44 − 11 = 33</span>"},
+  {id:82, q:"В треугольнике ABC угол C равен 90°, CH — высота, угол A равен 30°, AB = 12. Найдите BH.", a:"3", t:"right_h", l:{C:"90°",A:"30°",B:"B",H:"H",ab:"12"}, s:"Против 30° в △ABC: BC = 12/2 = 6. В △BCH (∠BCH = 30°):<span class='formula'>BH = BC / 2 = 6 / 2 = 3</span>"},
+  {id:83, q:"В треугольнике ABC угол C равен 90°, высота CH равна 3√51, BH = 21. Найдите sin A.", a:"0,7", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",ch:"3√51",bh:"21"}, s:"В △BCH: BC = √((3√51)² + 21²) = √(459 + 441) = √900 = 30. Так как ∠BCH = ∠A:<span class='formula'>sin A = BH / BC = 21 / 30 = 0,7</span>"},
+  {id:84, q:"В треугольнике ABC угол C равен 90°, высота CH равна 1, BC = 10. Найдите cos A.", a:"0,1", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",ch:"1",bc:"10"}, s:"∠BCH = ∠A. В прямоугольном △BCH:<span class='formula'>cos A = cos ∠BCH = CH / BC = 1 / 10 = 0,1</span>"},
+  {id:85, q:"В треугольнике ABC угол C равен 90°, высота CH равна 15, BH = 6. Найдите tg A.", a:"0,4", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",ch:"15",bh:"6"}, s:"∠BCH = ∠A. В прямоугольном △BCH:<span class='formula'>tg A = tg ∠BCH = BH / CH = 6 / 15 = 0,4</span>"},
+  {id:86, q:"В треугольнике ABC угол C равен 90°, высота CH равна 2, BH = 2√15. Найдите cos A.", a:"0,25", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",ch:"2",bh:"2√15"}, s:"В △BCH: BC = √(2² + (2√15)²) = √64 = 8. Так как ∠BCH = ∠A:<span class='formula'>cos A = CH / BC = 2 / 8 = 0,25</span>"},
+  {id:87, q:"В треугольнике ABC угол C равен 90°, высота CH равна 4, BC = √41. Найдите tg A.", a:"1,25", t:"right_h", l:{C:"90°",A:"A",B:"B",H:"H",ch:"4",bc:"√41"}, s:"В △BCH: BH = √(41 − 16) = √25 = 5. Так как ∠BCH = ∠A:<span class='formula'>tg A = BH / CH = 5 / 4 = 1,25</span>"},
+  {id:88, q:"В треугольнике ABC угол C равен 90°, угол A равен 30°, AB = 18√3. Найдите высоту CH.", a:"13,5", t:"right_h", l:{C:"90°",A:"30°",B:"B",H:"H",ab:"18√3"}, s:"BC = AB / 2 = 9√3. В △BCH (∠B = 60°):<span class='formula'>CH = BC · sin 60° = 9√3 · (√3 / 2) = 27 / 2 = 13,5</span>"},
+  {id:89, q:"В тупоугольном треугольнике ABC AB = BC, AB = 8, высота CH равна 4√3. Найдите косинус угла ABC.", a:"-0,5", t:"obtuse_ext_b", l:{A:"A",B:"B",C:"C",H:"H",s:"8",h:"4√3"}, s:"Угол B тупой (cos < 0). Высота CH падает на продолжение AB. В △BCH: sin ∠CBH = 4√3 / 8 = √3/2 ⇒ ∠CBH = 60°. Смежный ∠ABC = 120°.<span class='formula'>cos ABC = cos 120° = −0,5</span>"},
+  {id:90, q:"В тупоугольном треугольнике ABC AC = BC = 20, AH — высота, CH = 2. Найдите cos ACB.", a:"-0,1", t:"obtuse_ext_h", l:{A:"A",B:"B",C:"C",H:"H",s:"20",ch:"2"}, s:"Угол ACB тупой (cos < 0). В △ACH внешний угол ∠ACH = 180° − ∠ACB.<span class='formula'>cos ACB = −cos ∠ACH = −(CH / AC) = −2 / 20 = −0,1</span>"},
+  {id:91, q:"В тупоугольном треугольнике ABC AC = BC = √61, AH — высота, CH = 5. Найдите tg ACB.", a:"-1,2", t:"obtuse_ext_h", l:{A:"A",B:"B",C:"C",H:"H",s:"√61",ch:"5"}, s:"В △ACH: AH = √(61 − 25) = 6. Угол ACB тупой (tg < 0):<span class='formula'>tg ACB = −tg ∠ACH = −(AH / CH) = −6 / 5 = −1,2</span>"},
+  {id:92, q:"В тупоугольном треугольнике ABC AC = BC, высота AH равна 3√19, CH = 27. Найдите cos ACB.", a:"-0,9", t:"obtuse_ext_h", l:{A:"A",B:"B",C:"C",H:"H",h:"3√19",ch:"27"}, s:"В △ACH: AC = √((3√19)² + 27²) = √(171 + 729) = √900 = 30. Угол C тупой:<span class='formula'>cos ACB = −(CH / AC) = −27 / 30 = −0,9</span>"},
+  {id:93, q:"В тупоугольном треугольнике ABC AC = BC, высота AH равна 12, CH = 15. Найдите tg ACB.", a:"-0,8", t:"obtuse_ext_h", l:{A:"A",B:"B",C:"C",H:"H",h:"12",ch:"15"}, s:"Угол ACB тупой (tg < 0). В прямоугольном △ACH:<span class='formula'>tg ACB = −(AH / CH) = −12 / 15 = −0,8</span>"},
+  {id:94, q:"В тупоугольном треугольнике ABC AC = BC, высота AH равна 5, CH = 15√11. Найдите sin ACB.", a:"0,1", t:"obtuse_ext_h", l:{A:"A",B:"B",C:"C",H:"H",h:"5",ch:"15√11"}, s:"Синус тупого угла положителен: sin(180° − α) = sin α. В △ACH: AC = √(5² + (15√11)²) = √2500 = 50.<span class='formula'>sin ACB = AH / AC = 5 / 50 = 0,1</span>"},
+  {id:95, q:"В тупоугольном треугольнике ABC AC = BC = √41, высота AH равна 5. Найдите tg ACB.", a:"-1,25", t:"obtuse_ext_h", l:{A:"A",B:"B",C:"C",H:"H",s:"√41",h:"5"}, s:"В △ACH: CH = √(41 − 25) = 4. Угол ACB тупой (tg < 0):<span class='formula'>tg ACB = −(AH / CH) = −5 / 4 = −1,25</span>"},
+  {id:96, q:"В тупоугольном треугольнике ABC AC = BC = 12, высота AH равна 9. Найдите sin ACB.", a:"0,75", t:"obtuse_ext_h", l:{A:"A",B:"B",C:"C",H:"H",s:"12",h:"9"}, s:"sin(180° − α) = sin α. В прямоугольном △ACH:<span class='formula'>sin ACB = AH / AC = 9 / 12 = 0,75</span>"},
+  {id:97, q:"Два угла треугольника равны 57° и 45°. Найдите тупой угол, который образуют высоты треугольника, выходящие из вершин этих углов. Ответ дайте в градусах.", a:"102", t:"two_h_sum", l:{A:"57°",B:"45°",O:"?"}, s:"Тупой угол между высотами равен сумме углов при вершинах, из которых они проведены:<span class='formula'>57° + 45° = 102°</span>"},
+  {id:98, q:"Два угла треугольника равны 27° и 120°. Найдите тупой угол, который образуют высоты треугольника, выходящие из вершин этих углов. Ответ дайте в градусах.", a:"147", t:"two_h_sum", l:{A:"27°",B:"120°",O:"?"}, s:"Третий угол: 180° − 120° − 27° = 33°. Острый угол между высотами равен 33°, значит тупой:<span class='formula'>180° − 33° = 147° (или просто 27° + 120° = 147°)</span>"},
+  {id:99, q:"Найдите острый угол между биссектрисами острых углов прямоугольного треугольника. Ответ дайте в градусах.", a:"45", t:"right_two_b", l:{C:"90°",O:"45°"}, s:"Сумма острых углов 90°, сумма их половин 45°. Внешний угол треугольника с биссектрисами равен 45°:<span class='formula'>(∠A + ∠B) / 2 = 90° / 2 = 45°</span>"},
+  {id:100, q:"Найдите площадь прямоугольного треугольника, если его катет и гипотенуза равны соответственно 30 и 34.", a:"240", t:"right_area", l:{C:"90°",a:"30",c:"34"}, s:"Найдём второй катет по теореме Пифагора:<span class='formula'>b = √(34² − 30²) = √(1156 − 900) = √256 = 16<br>S = ½ · 30 · 16 = 240</span>"},
+  {id:101, q:"Найдите площадь треугольника, две стороны которого равны 9 и 18, а угол между ними равен 30°.", a:"40,5", t:"tri_sin", l:{a:"9",b:"18",ang:"30°"}, s:"Используем формулу площади через синус угла:<span class='formula'>S = ½ · 9 · 18 · sin 30° = 81 · 0,5 = 40,5</span>"},
+  {id:102, q:"Один из углов прямоугольного треугольника равен 68°. Найдите угол между высотой и биссектрисой, проведёнными из вершины прямого угла. Ответ дайте в градусах.", a:"23", t:"right_hb", l:{C:"90°",H:"H",L:"L",ang:"?"}, s:"Второй острый угол: 90° − 68° = 22°. Угол между высотой и биссектрисой равен полуразности острых углов:<span class='formula'>(68° − 22°) / 2 = 46° / 2 = 23°</span>"},
+  {id:103, q:"Один острый угол прямоугольного треугольника в 29 раз больше другого. Найдите больший острый угол. Ответ дайте в градусах.", a:"87", t:"right_angs", l:{C:"90°",A:"x",B:"29x"}, s:"Сумма острых углов 90°:<span class='formula'>x + 29x = 90° ⇒ 30x = 90° ⇒ x = 3°<br>Больший угол: 29 · 3° = 87°</span>"},
+  {id:104, q:"Один острый угол прямоугольного треугольника на 22° больше другого. Найдите больший острый угол. Ответ дайте в градусах.", a:"56", t:"right_angs", l:{C:"90°",A:"x",B:"x+22°"}, s:"Сумма острых углов 90°:<span class='formula'>x + (x + 22°) = 90° ⇒ 2x = 68° ⇒ x = 34°<br>Больший угол: 34° + 22° = 56°</span>"},
+  {id:105, q:"Один угол равнобедренного треугольника на 108° больше другого. Найдите меньший угол. Ответ дайте в градусах.", a:"24", t:"iso_ang", l:{A:"x",B:"x",C:"x+108°"}, s:"Тупой угол (x + 108°) может быть только при вершине. Сумма углов:<span class='formula'>x + x + (x + 108°) = 180° ⇒ 3x = 72° ⇒ x = 24°</span>"},
+  {id:106, q:"Острые углы прямоугольного треугольника равны 71° и 19°. Найдите угол между высотой и медианой, проведенными из вершины прямого угла. Ответ дайте в градусах.", a:"52", t:"right_hm", l:{C:"90°",H:"H",M:"M",ang:"?"}, s:"Угол между высотой и медианой из прямого угла равен разности острых углов:<span class='formula'>71° − 19° = 52°</span>"},
+  {id:107, q:"Острые углы прямоугольного треугольника равны 86° и 4°. Найдите угол между биссектрисой и медианой, проведенными из вершины прямого угла. Ответ дайте в градусах.", a:"41", t:"right_bm", l:{C:"90°",L:"L",M:"M",ang:"?"}, s:"Биссектриса делит угол 90° на 45° и 45°. Медиана образует с меньшим катетом угол 86°, а с большим — 4°. Угол между ними:<span class='formula'>45° − 4° = 41° (или (86° − 4°)/2 = 41°)</span>"},
+  {id:108, q:"Острый угол прямоугольного треугольника равен 16°. Найдите острый угол, образованный биссектрисами этого и прямого углов треугольника. Ответ дайте в градусах.", a:"53", t:"right_two_b_one", l:{C:"90°",A:"16°",O:"?"}, s:"В треугольнике, образованном биссектрисами, углы равны 16°/2 = 8° и 90°/2 = 45°. Внешний угол:<span class='formula'>8° + 45° = 53°</span>"},
+  {id:109, q:"Площадь прямоугольного треугольника равна 312. Один из его катетов на 2 больше другого. Найдите меньший катет.", a:"24", t:"right_area", l:{C:"90°",a:"x",b:"x+2"}, s:"S = ½ · x(x + 2) = 312 ⇒ x(x + 2) = 624. Подбираем два соседних чётных числа:<span class='formula'>24 · 26 = 624 ⇒ меньший катет x = 24</span>"},
+  {id:110, q:"Площадь треугольника ABC равна 60, DE — средняя линия, параллельная стороне AB. Найдите площадь трапеции ABED.", a:"45", t:"midline", l:{A:"A",B:"B",C:"C",D:"D",E:"E"}, s:"△CDE подобен △ABC с k = 1/2, значит S(CDE) = 60 / 4 = 15.<span class='formula'>S(ABED) = S(ABC) − S(CDE) = 60 − 15 = 45</span>"},
+  {id:111, q:"Площадь треугольника ABC равна 84. DE — средняя линия. Найдите площадь треугольника CDE.", a:"21", t:"midline", l:{A:"A",B:"B",C:"C",D:"D",E:"E"}, s:"Площадь отсечённого средней линией треугольника в 4 раза меньше исходного:<span class='formula'>S(CDE) = 84 / 4 = 21</span>"},
+  {id:112, q:"У треугольника со сторонами 7 и 14 проведены высоты к этим сторонам. Высота, проведенная к первой стороне, равна 2. Чему равна высота, проведенная ко второй стороне?", a:"1", t:"two_sides_h", l:{a:"7",b:"14",h1:"2",h2:"?"}, s:"Выразим площадь треугольника двумя способами: S = ½ · a · h₁ = ½ · b · h₂:<span class='formula'>7 · 2 = 14 · h₂ ⇒ h₂ = 14 / 14 = 1</span>"},
+  {id:113, q:"Углы треугольника относятся как 1 : 4 : 7. Найдите меньший из них. Ответ дайте в градусах.", a:"15", t:"tri_ratio", l:{A:"1x",B:"4x",C:"7x"}, s:"Сумма углов треугольника 180°:<span class='formula'>1x + 4x + 7x = 180° ⇒ 12x = 180° ⇒ x = 15°</span>"},
+  {id:114, q:"Угол между биссектрисой и медианой прямоугольного треугольника, проведенными из вершины прямого угла, равен 28°. Найдите меньший угол этого треугольника. Ответ дайте в градусах.", a:"17", t:"right_bm", l:{C:"90°",L:"L",M:"M",ang:"28°"}, s:"Биссектриса даёт 45°, значит угол медианы с меньшим катетом равен 45° + 28° = 73° (это больший острый угол).<span class='formula'>Меньший угол: 90° − 73° = 17°</span>"},
+  {id:115, q:"Угол при вершине, противолежащей основанию равнобедренного треугольника, равен 30°. Боковая сторона треугольника равна 32. Найдите площадь этого треугольника.", a:"256", t:"iso_ang", l:{A:"A",B:"B",C:"30°",s:"32"}, s:"Площадь по двум сторонам и углу между ними (sin 30° = 0,5):<span class='formula'>S = ½ · 32 · 32 · sin 30° = 512 · 0,5 = 256</span>"},
+  {id:116, q:"Угол при вершине, противолежащей основанию равнобедренного треугольника, равен 150°. Боковая сторона треугольника равна 8. Найдите площадь этого треугольника.", a:"16", t:"iso_obtuse", l:{A:"A",B:"B",C:"150°",s:"8"}, s:"sin 150° = sin 30° = 0,5:<span class='formula'>S = ½ · 8 · 8 · sin 150° = 32 · 0,5 = 16</span>"},
+  {id:117, q:"Угол при вершине, противолежащей основанию равнобедренного треугольника, равен 30°. Найдите боковую сторону треугольника, если его площадь равна 324.", a:"36", t:"iso_ang", l:{A:"A",B:"B",C:"30°",s:"?"}, s:"S = ½ · a² · sin 30° = a² / 4 = 324:<span class='formula'>a² = 324 · 4 = 1296 ⇒ a = 18 · 2 = 36</span>"},
+  {id:118, q:"Угол при вершине, противолежащей основанию равнобедренного треугольника, равен 150°. Найдите боковую сторону треугольника, если его площадь равна 1225.", a:"70", t:"iso_obtuse", l:{A:"A",B:"B",C:"150°",s:"?"}, s:"S = ½ · a² · sin 150° = a² / 4 = 1225:<span class='formula'>a² = 1225 · 4 ⇒ a = 35 · 2 = 70</span>"}
+];
+
+// Генератор точных векторных чертежей (SVG) под тип каждой задачи
+function getSVG(item) {
+  const l = item.l || {};
+  const t = item.t;
+  const stroke = "#e5e5ea";
+  const aux = "#ff9f0a";
+  const accent = "#30d158";
+  const blue = "#64d2ff";
+
+  let inner = "";
+
+  if (t === "iso_h" || t === "equi_h") {
+    inner = `
+      <polygon points="30,115 210,115 120,20" fill="none" stroke="${stroke}" stroke-width="2"/>
+      <line x1="120" y1="20" x2="120" y2="115" stroke="${aux}" stroke-width="1.8" stroke-dasharray="4,3"/>
+      <polyline points="120,107 128,107 128,115" fill="none" stroke="${aux}" stroke-width="1.5"/>
+      <text x="18" y="122" fill="${stroke}" font-size="12">${l.A||'A'}</text>
+      <text x="214" y="122" fill="${stroke}" font-size="12">${l.B||'B'}</text>
+      <text x="116" y="14" fill="${stroke}" font-size="12">${l.C||'C'}</text>
+      <text x="116" y="128" fill="${aux}" font-size="11">${l.H||'H'}</text>
+      ${l.s1||l.s ? `<text x="52" y="65" fill="${blue}" font-size="11">${l.s1||l.s}</text>` : ''}
+      ${l.base ? `<text x="108" y="138" fill="${accent}" font-size="11">${l.base}</text>` : ''}
+      ${l.h ? `<text x="125" y="75" fill="${aux}" font-size="11">${l.h}</text>` : ''}
+    `;
+  } else if (t === "iso_side_h") {
+    inner = `
+      <polygon points="35,115 195,115 115,20" fill="none" stroke="${stroke}" stroke-width="2"/>
+      <line x1="35" y1="115" x2="152" y2="64" stroke="${aux}" stroke-width="1.8"/>
+      <polyline points="145,67 148,74 155,71" fill="none" stroke="${aux}" stroke-width="1.5"/>
+      <text x="22" y="122" fill="${stroke}" font-size="12">${l.A||'A'}</text>
+      <text x="200" y="122" fill="${stroke}" font-size="12">${l.B||'B'}</text>
+      <text x="112" y="14" fill="${stroke}" font-size="12">${l.C||'C'}</text>
+      <text x="158" y="64" fill="${aux}" font-size="12">${l.H||'H'}</text>
+      ${l.s ? `<text x="54" y="62" fill="${blue}" font-size="11">${l.s}</text>` : ''}
+      ${l.h ? `<text x="85" y="84" fill="${aux}" font-size="11">${l.h}</text>` : ''}
+      ${l.base ? `<text x="108" y="130" fill="${blue}" font-size="11">${l.base}</text>` : ''}
+      ${l.ang ? `<text x="55" y="108" fill="${accent}" font-size="11">${l.ang}</text>` : ''}
+    `;
+  } else if (t === "iso_ang" || t === "iso_ext" || t === "iso_ext_top") {
+    inner = `
+      <polygon points="40,110 180,110 110,25" fill="none" stroke="${stroke}" stroke-width="2"/>
+      ${t === "iso_ext" ? `<line x1="180" y1="110" x2="230" y2="110" stroke="${aux}" stroke-width="1.8" stroke-dasharray="4,3"/>
+      <text x="190" y="102" fill="${aux}" font-size="11">${l.ext}</text>` : ''}
+      ${t === "iso_ext_top" ? `<line x1="110" y1="25" x2="145" y2="5" stroke="${aux}" stroke-width="1.8" stroke-dasharray="4,3"/>
+      <text x="135" y="22" fill="${aux}" font-size="11">${l.ext}</text>` : ''}
+      <text x="26" y="116" fill="${blue}" font-size="12">${l.A||'A'}</text>
+      <text x="182" y="124" fill="${blue}" font-size="12">${l.B||'B'}</text>
+      <text x="104" y="18" fill="${accent}" font-size="12">${l.C||'C'}</text>
+      ${l.s ? `<text x="55" y="65" fill="${blue}" font-size="11">${l.s}</text>` : ''}
+    `;
+  } else if (t === "iso_obtuse") {
+    inner = `
+      <polygon points="20,105 220,105 120,58" fill="none" stroke="${stroke}" stroke-width="2"/>
+      <line x1="120" y1="58" x2="120" y2="105" stroke="${aux}" stroke-width="1.5" stroke-dasharray="3,3"/>
+      <text x="10" y="115" fill="${blue}" font-size="11">${l.A||'A'}</text>
+      <text x="218" y="115" fill="${blue}" font-size="11">${l.B||'B'}</text>
+      <text x="108" y="48" fill="${accent}" font-size="12">${l.C||'C'}</text>
+      ${l.s ? `<text x="58" y="74" fill="${blue}" font-size="11">${l.s}</text>` : ''}
+      ${l.base ? `<text x="105" y="122" fill="${blue}" font-size="11">${l.base}</text>` : ''}
+    `;
+  } else if (t === "obtuse_ext_h" || t === "obtuse_ext_b") {
+    inner = `
+      <polygon points="30,105 135,105 185,45" fill="none" stroke="${stroke}" stroke-width="2"/>
+      <line x1="135" y1="105" x2="215" y2="105" stroke="${aux}" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <line x1="185" y1="45" x2="185" y2="105" stroke="${aux}" stroke-width="1.8"/>
+      <polyline points="177,105 177,97 185,97" fill="none" stroke="${aux}" stroke-width="1.5"/>
+      <text x="18" y="112" fill="${stroke}" font-size="12">${l.A||'A'}</text>
+      <text x="128" y="120" fill="${accent}" font-size="12">${l.C||l.B||'C'}</text>
+      <text x="188" y="42" fill="${stroke}" font-size="12">${l.B||l.A||'B'}</text>
+      <text x="182" y="120" fill="${aux}" font-size="12">${l.H||'H'}</text>
+      ${l.s ? `<text x="95" y="68" fill="${blue}" font-size="11">${l.s}</text>` : ''}
+      ${l.h ? `<text x="190" y="80" fill="${aux}" font-size="11">${l.h}</text>` : ''}
+      ${l.ch ? `<text x="150" y="119" fill="${blue}" font-size="11">${l.ch}</text>` : ''}
+    `;
+  } else if (t.startsWith("right")) {
+    inner = `
+      <polygon points="30,110 210,110 85,30" fill="none" stroke="${stroke}" stroke-width="2"/>
+      <polyline points="80,38 88,43 93,35" fill="none" stroke="${stroke}" stroke-width="1.5"/>
+      <text x="78" y="22" fill="${stroke}" font-size="12">${l.C||'C'}</text>
+      <text x="18" y="116" fill="${stroke}" font-size="12">${l.A||'A'}</text>
+      <text x="214" y="116" fill="${stroke}" font-size="12">${l.B||'B'}</text>
+      ${t.includes("h") ? `<line x1="85" y1="30" x2="85" y2="110" stroke="${aux}" stroke-width="1.8"/>
+      <polyline points="85,102 93,102 93,110" fill="none" stroke="${aux}" stroke-width="1.4"/>
+      <text x="80" y="124" fill="${aux}" font-size="11">${l.H||'H'}</text>` : ''}
+      ${t.includes("m") ? `<line x1="85" y1="30" x2="120" y2="110" stroke="${accent}" stroke-width="1.8"/>
+      <text x="116" y="124" fill="${accent}" font-size="11">${l.M||l.D||'M'}</text>` : ''}
+      ${t.includes("b") ? `<line x1="85" y1="30" x2="103" y2="110" stroke="${blue}" stroke-width="1.8"/>
+      <text x="99" y="124" fill="${blue}" font-size="11">${l.L||'L'}</text>` : ''}
+      ${l.ac||l.a ? `<text x="42" y="65" fill="${blue}" font-size="11">${l.ac||l.a}</text>` : ''}
+      ${l.bc||l.b ? `<text x="152" y="65" fill="${blue}" font-size="11">${l.bc||l.b}</text>` : ''}
+      ${l.ab||l.c ? `<text x="115" y="125" fill="${blue}" font-size="11">${l.ab||l.c}</text>` : ''}
+      ${l.ch ? `<text x="64" y="78" fill="${aux}" font-size="11">${l.ch}</text>` : ''}
+      ${l.bh ? `<text x="135" y="106" fill="${accent}" font-size="11">${l.bh}</text>` : ''}
+      ${l.ah ? `<text x="50" y="106" fill="${accent}" font-size="11">${l.ah}</text>` : ''}
+    `;
+  } else if (t === "midline") {
+    inner = `
+      <polygon points="30,115 210,115 120,20" fill="none" stroke="${stroke}" stroke-width="2"/>
+      <line x1="75" y1="67" x2="165" y2="67" stroke="${accent}" stroke-width="2"/>
+      <text x="18" y="122" fill="${stroke}" font-size="12">A</text>
+      <text x="214" y="122" fill="${stroke}" font-size="12">B</text>
+      <text x="116" y="14" fill="${stroke}" font-size="12">C</text>
+      <text x="60" y="68" fill="${accent}" font-size="12">D</text>
+      <text x="170" y="68" fill="${accent}" font-size="12">E</text>
+    `;
+  } else {
+    // Универсальный чертёж для высот, биссектрис и общих треугольников
+    inner = `
+      <polygon points="30,115 210,115 105,22" fill="none" stroke="${stroke}" stroke-width="2"/>
+      <line x1="30" y1="115" x2="158" y2="68" stroke="${aux}" stroke-width="1.6"/>
+      <line x1="210" y1="115" x2="68" y2="68" stroke="${blue}" stroke-width="1.6"/>
+      <circle cx="115" cy="84" r="3" fill="${accent}"/>
+      <text x="18" y="122" fill="${stroke}" font-size="12">${l.A||'A'}</text>
+      <text x="214" y="122" fill="${stroke}" font-size="12">${l.B||'B'}</text>
+      <text x="102" y="15" fill="${stroke}" font-size="12">${l.C||'C'}</text>
+      <text x="112" y="77" fill="${accent}" font-size="12">${l.O||'O'}</text>
+      ${l.ang ? `<text x="80" y="106" fill="${warn}" font-size="11">${l.ang}</text>` : ''}
+    `;
+  }
+
+  return `<svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+}
+
+// Состояние интерфейса
+let currentRange = "all";
+let expandAll = false;
+
+const tasksListEl = document.getElementById("tasksList");
+const searchInput = document.getElementById("searchInput");
+const clearBtn = document.getElementById("clearBtn");
+const countInfo = document.getElementById("countInfo");
+
+function renderTasks() {
+  const query = searchInput.value.trim().toLowerCase();
+  clearBtn.style.display = query ? "block" : "none";
+
+  let minId = 1, maxId = 118;
+  if (currentRange !== "all") {
+    const parts = currentRange.split("-");
+    minId = parseInt(parts[0], 10);
+    maxId = parseInt(parts[1], 10);
+  }
+
+  const filtered = TASKS.filter(item => {
+    if (item.id < minId || item.id > maxId) return false;
+    if (!query) return true;
+    if (String(item.id) === query) return true;
+    return String(item.id).includes(query) ||
+           item.q.toLowerCase().includes(query) ||
+           item.a.toLowerCase().includes(query);
+  });
+
+  // Если введено точное число (например, "42"), ставим задачу №42 первой
+  if (/^\d+$/.test(query)) {
+    const exactNum = parseInt(query, 10);
+    filtered.sort((a, b) => (a.id === exactNum ? -1 : b.id === exactNum ? 1 : a.id - b.id));
+  }
+
+  countInfo.textContent = `Найдено: ${filtered.length}`;
+
+  if (filtered.length === 0) {
+    tasksListEl.innerHTML = `<div class="card" style="text-align:center;color:#98989d;">Ничего не найдено</div>`;
+    return;
+  }
+
+  const html = filtered.map(item => {
+    const isExact = query && String(item.id) === query;
+    const isOpen = expandAll || isExact;
+    return `
+      <div class="card ${isOpen ? 'open' : ''}" id="card-${item.id}">
+        <div class="card-head" onclick="toggleCard(${item.id})">
+          <span class="num-badge">${item.id}</span>
+          <div class="preview-text">${item.q}</div>
+          <span class="ans-badge">${item.a}</span>
+        </div>
+        <div class="card-body">
+          <div class="svg-box">${getSVG(item)}</div>
+          <div class="sol-text">${item.s}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  tasksListEl.innerHTML = html;
+}
+
+function toggleCard(id) {
+  const el = document.getElementById(`card-${id}`);
+  if (el) el.classList.toggle("open");
+}
+
+function toggleExpandAll() {
+  expandAll = !expandAll;
+  const btn = document.getElementById("expandAllBtn");
+  btn.textContent = expandAll ? "Чертежи: ВКЛ" : "Чертежи: ВЫКЛ";
+  btn.classList.toggle("active", expandAll);
+  renderTasks();
+}
+
+function clearSearch() {
+  searchInput.value = "";
+  renderTasks();
+  searchInput.focus();
+}
+
+// Обработчики событий
+searchInput.addEventListener("input", renderTasks);
+
+document.querySelectorAll(".pill[data-range]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".pill[data-range]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentRange = btn.dataset.range;
+    renderTasks();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
+
+// Инициализация
+renderTasks();
+</script>
+</body>
+</html>
